@@ -1,0 +1,17 @@
+name = "tangbisil"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[vars]
+# 사용할 Gemini 모델. 바꾸고 싶으면 여기만 수정
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+# 사용량 보호: IP 한 곳당 1시간 / 하루 질문 수, 사이트 전체 하루 질문 수
+RL_PER_HOUR = "60"
+RL_PER_DAY = "200"
+RL_GLOBAL_DAY = "2000"
+
+# 사용량 카운터를 정확하게 하려면 KV를 연결하세요 (README 3단계).
+# 연결하지 않아도 동작하지만, 서버 인스턴스마다 따로 세서 느슨해요.
+# [[kv_namespaces]]
+# binding = "RL"
+# id = "여기에_KV_ID_붙여넣기"
