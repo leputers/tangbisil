@@ -9,7 +9,7 @@ binding = "ASSETS"
 
 [vars]
 # 사용할 Gemini 모델. 바꾸고 싶으면 여기만 수정
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 # 사용량 보호: IP 한 곳당 1시간 / 하루 질문 수, 사이트 전체 하루 질문 수
 RL_PER_HOUR = "60"
 RL_PER_DAY = "200"
