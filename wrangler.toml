@@ -19,3 +19,8 @@ RL_GLOBAL_DAY = "2000"
 # [[kv_namespaces]]
 # binding = "RL"
 # id = "여기에_KV_ID_붙여넣기"
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
