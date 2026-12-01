@@ -1,55 +1,43 @@
-# 탕비실 노트북 실종 사건 — Cloudflare 배포
+# 탕비실 노트북 실종 사건 — Cloudflare Workers 배포 (Git 연동)
 
 ```
 tangbisil/
-├─ public/            화면 (Cloudflare Pages가 그대로 올림)
-│   ├─ index.html     게임 화면과 엔진
-│   ├─ case-data.js   사건 데이터 (다음 사건은 이 파일만 새로 만들면 됨)
-│   └─ prompt.js      용의자 프롬프트 조립 (화면과 서버가 같이 씀)
-├─ functions/api/chat.js   AI 대신 불러 주는 서버 (Gemini 호출 + 사용량 보호)
-└─ wrangler.toml      프로젝트 설정 (모델 이름, 사용량 한도)
+├─ public/            화면 파일 (index.html, case-data.js, prompt.js)
+├─ functions/api/chat.js   AI 서버 (Gemini 호출 + 사용량 보호)
+├─ src/worker.js      진입점: /api/chat 은 서버로, 나머지는 화면 파일로
+└─ wrangler.toml      설정 (Worker 이름, 모델, 사용량 한도)
 ```
 
-## 1. 로그인과 프로젝트 만들기 (처음 한 번)
+## 배포 (GitHub 연동)
 
-이 폴더(`tangbisil`)에서 터미널을 열고:
+1. 이 폴더를 GitHub 저장소에 push 해요 (비공개 저장소 권장).
+2. Cloudflare 대시보드 → Workers & Pages → 만들기 → Worker → Git 저장소 연결.
+   - 배포 명령: `npx wrangler deploy` (기본값 그대로)
+   - 빌드 명령: 비워 두기
+3. `wrangler.toml`의 `name`이 대시보드의 Worker 이름과 같은지 확인해요.
+4. 이후에는 `git push`만 하면 자동으로 다시 배포돼요.
 
-```bash
-npx wrangler login
-npx wrangler pages project create tangbisil --production-branch main
-```
+## Gemini API 키 등록
 
-## 2. Gemini API 키 등록 (처음 한 번)
+대시보드 → Workers & Pages → `tangbisil` → 설정(Settings) → 변수 및 비밀(Variables and Secrets) → 추가
 
-```bash
-npx wrangler pages secret put GEMINI_API_KEY --project-name tangbisil
-```
+- 유형: **Secret**
+- 이름: `GEMINI_API_KEY`
+- 값: AI Studio에서 복사한 키
 
-입력하라고 나오면 AI Studio에서 복사한 키를 붙여 넣고 엔터. 키는 Cloudflare에만 저장되고 화면 코드에는 들어가지 않아요.
+저장 후 한 번 다시 배포(재시도 또는 git push)해야 반영돼요. 키는 저장소에 절대 넣지 마세요.
 
-## 3. (권장) 사용량 카운터용 KV 연결
+## (권장) 사용량 카운터용 KV
 
-```bash
-npx wrangler kv namespace create RL
-```
-
-출력된 `id` 값을 `wrangler.toml` 맨 아래 주석을 풀고 붙여 넣으세요.
+대시보드 → 저장소 및 데이터베이스 → KV → 네임스페이스 만들기(이름 예: `tangbisil-rl`) → 생성된 ID를 `wrangler.toml` 맨 아래 주석을 풀고 붙여 넣은 뒤 push.
 
 ```toml
 [[kv_namespaces]]
 binding = "RL"
-id = "출력된_id"
+id = "생성된_ID"
 ```
 
-건너뛰어도 게임은 동작하지만, 한도 계산이 서버 인스턴스마다 따로라 느슨해요.
-
-## 4. 배포
-
-```bash
-npx wrangler pages deploy
-```
-
-끝나면 `https://tangbisil.pages.dev` 같은 주소가 나와요. 수정할 때마다 이 명령만 다시 실행하면 돼요.
+건너뛰어도 동작하지만 한도 계산이 서버 인스턴스마다 따로라 느슨해요.
 
 ## 사용량 보호 (wrangler.toml의 [vars])
 
@@ -60,11 +48,7 @@ npx wrangler pages deploy
 | RL_GLOBAL_DAY | 2000 | 사이트 전체 하루 질문 수 |
 | GEMINI_MODEL | gemini-3.5-flash-lite | 사용할 모델 |
 
-- 한도를 넘으면 용의자가 정해진 대사로 답하고, 게임은 계속 진행돼요.
-- 프롬프트는 서버가 직접 만들어요. 그래서 이 주소로 다른 질문을 Gemini에 보낼 수 없어요.
-- 다른 사이트에서 이 서버를 호출하는 요청은 막아요.
-
 ## 잘 안 될 때
 
-- 홈 화면에 "AI 연결이 안 돼서…"가 보이면 2단계 키 등록을 확인하세요. 등록 후 4단계 배포를 한 번 더 해야 반영돼요.
-- 모델 이름 오류(404)가 나면 `GEMINI_MODEL`을 AI Studio에 보이는 모델 이름으로 바꾸고 다시 배포하세요.
+- 홈 화면에 "AI 연결이 안 돼서…"가 보이면 API 키 등록과 재배포를 확인하세요.
+- 질문하면 정해진 대사만 나오고 로그에 Gemini 404가 보이면 `GEMINI_MODEL`을 AI Studio에 있는 모델 이름으로 바꾸고 push 하세요.

@@ -1,6 +1,11 @@
+# 대시보드의 Worker 이름과 같아야 해요 (다르면 이 줄을 대시보드 이름으로 바꾸기)
 name = "tangbisil"
-pages_build_output_dir = "./public"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 [vars]
 # 사용할 Gemini 모델. 바꾸고 싶으면 여기만 수정
@@ -10,8 +15,7 @@ RL_PER_HOUR = "60"
 RL_PER_DAY = "200"
 RL_GLOBAL_DAY = "2000"
 
-# 사용량 카운터를 정확하게 하려면 KV를 연결하세요 (README 3단계).
-# 연결하지 않아도 동작하지만, 서버 인스턴스마다 따로 세서 느슨해요.
+# 사용량 카운터를 정확하게 하려면 KV를 연결하세요 (README 참고).
 # [[kv_namespaces]]
 # binding = "RL"
 # id = "여기에_KV_ID_붙여넣기"
