@@ -18,7 +18,7 @@ RL_GLOBAL_DAY = "2000"
 # 사용량 카운터를 정확하게 하려면 KV를 연결하세요 (README 참고).
 # [[kv_namespaces]]
 # binding = "RL"
-# id = "여기에_KV_ID_붙여넣기"
+# id = "여기에_KV_ID_붙여넣기 "
 [observability.logs]
 enabled = true
 head_sampling_rate = 1
